@@ -1,0 +1,30 @@
+[tools]
+trunk = "1.3.4"
+
+[tasks]
+install = """
+cat > compile_commands.json <<EOF
+[
+  {
+    "directory": "$(pwd)",
+    "command": "gcc -c main.c -o main.o",
+    "file": "main.c"
+  },
+  {
+    "directory": "$(pwd)",
+    "command": "gcc -c vm.c -o vm.o",
+    "file": "vm.c"
+  },
+  {
+    "directory": "$(pwd)",
+    "command": "gcc -c asmvm.c -o asmvm.o",
+    "file": "asmvm.c"
+  }
+]
+EOF
+"""
+lint = "trunk check"
+fmt = "trunk fmt"
+test = "gcc -o test_vm main.c vm.c asmvm.c && ./test_vm"
+codegen = "echo 'No codegen needed'"
+ci = { depends = ["lint", "test"] }

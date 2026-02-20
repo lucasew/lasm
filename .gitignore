@@ -1,0 +1,6 @@
+test_vm
+*.o
+compile_commands.json
+.trunk/
+!.trunk/trunk.yaml
+!.trunk/configs/

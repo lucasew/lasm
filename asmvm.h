@@ -1,8 +1,10 @@
 #ifndef LASM_RUN
 #define LASM_RUN
 
-void lasm_runstr(lasmvm_t *ctx, char *code, int size);
+#include "vm.h"
 
-void lasm_runinstruction(lasmvm_t *ctx, char *inst);
+void lasm_runstr(lasmvm_t *ctx, const char *code, int size);
+
+void lasm_runinstruction(lasmvm_t *ctx, const char *inst);
 
 #endif

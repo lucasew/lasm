@@ -1,0 +1,64 @@
+name: Autorelease
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - v*
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  autorelease:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install mise
+        uses: jdx/mise-action@v2
+
+      - name: Install dependencies
+        run: mise run install
+
+      - name: Codegen
+        run: mise run codegen
+
+      - name: Create PR if changes
+        uses: peter-evans/create-pull-request@v6
+        with:
+          title: "chore: update generated code"
+          body: This PR updates generated code.
+          branch: chore/codegen-update
+          base: ${{ github.head_ref }}
+
+      - name: CI
+        run: mise run ci
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+             gh release create ${{ github.ref_name }} --generate-notes
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+             TAG_NAME="dispatch-$(date +%Y%m%d%H%M%S)"
+             gh release create $TAG_NAME --generate-notes --target ${{ github.sha }}
+          fi
+
+      - name: Upload Artifacts
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            test_vm
