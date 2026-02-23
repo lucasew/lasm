@@ -1,0 +1,13 @@
+[tasks.build]
+run = "gcc src/*.c -o asmvm"
+description = "Build the project"
+
+[tasks.run]
+run = "./asmvm"
+depends = ["build"]
+description = "Run the project"
+
+[tasks.test]
+run = "./asmvm | grep 'RAM #10'"
+depends = ["build"]
+description = "Test the project output"
